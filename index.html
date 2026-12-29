@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10111b">
+<title>Gacha Nexus</title>
+<style>
+:root{--bg:#0b0c13;--panel:#151725;--panel2:#1c2031;--line:#30364d;--txt:#f3f4fb;--muted:#a6abc0;--accent:#a78bfa;--accent2:#6ee7d8;--red:#fb7185;--gold:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20203c 0,#0b0c13 58%);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:22px max(16px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);background:#0b0c13d9;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#a78bfa,#5eead4);display:grid;place-items:center;color:#111;font-weight:1000;font-size:21px;box-shadow:0 5px 25px #a78bfa55}
+h1{font-size:20px;margin:0;letter-spacing:1px}.sub{color:var(--muted);font-size:12px}
+main{max-width:1100px;margin:20px auto;padding:0 14px 60px}.toolbar,.tabs,.row,.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.toolbar{margin:16px 0}.tabs{border-bottom:1px solid var(--line);margin-bottom:18px}
+button,select,input,textarea{font:inherit;color:var(--txt);background:#202438;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+button{cursor:pointer;transition:.15s}button:hover{border-color:var(--accent);transform:translateY(-1px)}button.primary{background:linear-gradient(120deg,#8b5cf6,#6d5ce7);border:0;font-weight:750}button.teal{background:#164e52;border-color:#277c7c}button.danger{background:#4a202d;border-color:#783344}.tab{border:0;background:transparent;border-radius:0;color:var(--muted);padding:12px 14px}.tab.active{color:var(--txt);border-bottom:2px solid var(--accent)}
+.card{background:linear-gradient(145deg,#191c2c,#131522);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 12px 35px #0003}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.stat{background:#101321;border:1px solid var(--line);padding:13px;border-radius:12px}.stat b{font-size:22px;display:block;margin-top:4px}.muted{color:var(--muted)}.small{font-size:12px}.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 0 12px}h2{font-size:18px;margin:0 0 10px}h3{font-size:15px;margin:0 0 8px}.field{display:flex;flex-direction:column;gap:5px;margin:8px 0}.field label{font-size:12px;color:var(--muted)}input,select,textarea{width:100%;min-width:0}.field.inline{flex:1;min-width:120px}.pill{display:inline-block;padding:4px 8px;border-radius:99px;background:#282d42;color:#d8d9ed;font-size:11px}.item{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #292d40}.item:last-child{border:0}.rarity-7{color:#ff77c8}.rarity-6{color:#fbbf24}.rarity-5{color:#c4a1ff}.rarity-4{color:#7dd3fc}.rarity-3{color:#7ee0b5}.rarity-2{color:#c4c8d8}.rarity-1{color:#9ca3af}.result{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:105px;min-height:100px;border-radius:14px;padding:10px;background:#22263a;border:1px solid var(--line);text-align:center;gap:5px}.results{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}.empty{color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px}.bar{height:8px;background:#282d40;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#5eead4)}.hidden{display:none!important}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+@media(max-width:600px){header{padding:14px}.card{padding:13px}.toolbar>*{flex:1}.tabs{overflow:auto;flex-wrap:nowrap}.tab{white-space:nowrap}main{padding:0 10px 45px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">✦</div><div><h1>GACHA NEXUS</h1><div class="sub">Your banners. Your odds. Your collection.</div></div></div></header>
+<main>
+<div class="toolbar">
+ <div class="field inline"><label>ACTIVE PROFILE</label><select id="profileSelect"></select></div>
+ <button id="addProfile">＋ New Profile</button><button id="renameProfile">Rename</button><button id="deleteProfile" class="danger">Delete Profile</button>
+ <button id="exportBtn">Export Backup</button><button id="importBtn">Import Backup</button><input id="importFile" type="file" accept=".json,application/json" class="hidden">
+</div>
+<div class="tabs">
+ <button class="tab active" data-tab="summon">Summon</button><button class="tab" data-tab="banners">Banners</button><button class="tab" data-tab="inventory">Inventory</button><button class="tab" data-tab="history">History</button><button class="tab" data-tab="settings">Settings</button>
+</div>
+<section id="summon" class="page">
+ <div class="section-title"><h2>Summon Portal</h2><span class="pill" id="bannerCount"></span></div>
+ <div class="card">
+  <div class="field"><label>SELECT BANNER</label><select id="bannerSelect"></select></div>
+  <div id="bannerInfo"></div>
+  <div class="grid" id="stats"></div>
+  <div class="actions" style="margin-top:15px"><button class="primary" id="pull1">✦ Summon ×1</button><button class="primary" id="pull10">✦ Summon ×10</button><button id="resetPity" class="danger">Reset All Pity</button></div>
+  <div id="results" class="results"></div>
+ </div>
+</section>
+<section id="banners" class="page hidden">
+ <div class="section-title"><h2>Banner Workshop</h2><button class="primary" id="newBanner">＋ Create Banner</button></div>
+ <div id="bannerEditor"></div>
+</section>
+<section id="inventory" class="page hidden"><div class="section-title"><h2>Inventory</h2><button id="clearInventory" class="danger">Clear Inventory</button></div><div id="inventoryContent"></div></section>
+<section id="history" class="page hidden"><div class="section-title"><h2>Summon History</h2><button id="clearHistory" class="danger">Clear History</button></div><div id="historyContent"></div></section>
+<section id="settings" class="page hidden">
+ <h2>Data & Settings</h2>
+ <div class="card"><h3>Save status</h3><p id="saveStatus" class="muted">Autosave is enabled in this browser.</p><p class="small muted">Data is stored locally in this browser. Export backups regularly to keep a copy or move your data to another device. GitHub Pages alone does not provide cloud sync.</p><button id="exportBtn2">Export Full Backup</button></div>
+ <div class="card"><h3>Rarity tiers</h3><p class="muted small">Each banner controls which rarity levels are active. You can rename and configure every tier inside its banner.</p><div id="rarityOverview"></div></div>
+ <div class="card"><h3>Danger zone</h3><button id="wipeAll" class="danger">Delete ALL local Gacha Nexus data</button></div>
+</section>
+</main>
+<script>
+const KEY='gacha_nexus_v1';
+const defaultTiers=[
+ {stars:7,rate:0.1,initialPity:0,softPity:400,hardPity:500,items:['Celestial Relic']},
+ {stars:6,rate:0.5,initialPity:0,softPity:200,hardPity:300,items:['Ancient Dragon']},
+ {stars:5,rate:2,initialPity:0,softPity:70,hardPity:90,items:['Shadow Knight','Moon Priestess']},
+ {stars:4,rate:8,initialPity:0,softPity:30,hardPity:40,items:['Storm Archer','Crystal Mage']},
+ {stars:3,rate:24.4,initialPity:0,softPity:15,hardPity:20,items:['Iron Guard','Wandering Healer']},
+ {stars:2,rate:30,initialPity:0,softPity:5,hardPity:8,items:['Training Dummy']},
+ {stars:1,rate:35,initialPity:0,softPity:0,hardPity:0,items:['Wooden Sword']}
+];
+function uid(){return Math.random().toString(36).slice(2,10)}
+function makeBanner(name='New Banner'){return {id:uid(),name,tiers:defaultTiers.map(t=>({...t,items:[...t.items]})),featured:'',featuredRate:50}}
+function fresh(){let b=makeBanner('Standard Banner');return {version:2,banners:[b],profiles:[{id:uid(),name:'Player 1',states:{[b.id]:{pityByRarity:Object.fromEntries(b.tiers.map(t=>[t.stars,t.initialPity||0])),inventory:[],history:[]}}}],activeProfile:null,activeBanner:b.id}}
+let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!data||!data.profiles||!data.banners)data=fresh();
+if(!data.activeProfile)data.activeProfile=data.profiles[0]?.id;
+data.version=2;
+// Upgrade old banner definitions while preserving names, rates, items, and enabled tiers.
+(data.banners||[]).forEach(b=>{
+ if(!Array.isArray(b.tiers))b.tiers=defaultTiers.map(t=>({...t,items:[...t.items]}));
+ b.tiers.forEach(t=>{delete t.name;let d=defaultTiers.find(x=>x.stars===Number(t.stars))||{};if(t.initialPity===undefined)t.initialPity=d.initialPity??0;if(t.softPity===undefined)t.softPity=d.softPity??0;if(t.hardPity===undefined)t.hardPity=d.hardPity??0});
+ if(b.featuredRate===undefined)b.featuredRate=50;
+});
+// Migrate older profile data without changing inventory or summon history.
+(data.profiles||[]).forEach(p=>{if(!p.states||typeof p.states!=='object')p.states={}});
+let lastResults=[];
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(data));$('saveStatus').textContent='Saved locally • '+new Date().toLocaleTimeString()}
+function profile(){return data.profiles.find(p=>p.id===data.activeProfile)||data.profiles[0]}
+function banner(){return data.banners.find(b=>b.id===data.activeBanner)||data.banners[0]}
+// Merge duplicate inventory rows into one stack per item and rarity.
+function mergeInventory(items){
+ const grouped=new Map();
+ (Array.isArray(items)?items:[]).forEach(x=>{
+  if(!x||!String(x.name||'').trim())return;
+  const key=JSON.stringify([String(x.name).trim().toLocaleLowerCase(),Number(x.stars)||0]);
+  const quantity=Math.max(1,Number(x.count)||1);
+  if(!grouped.has(key))grouped.set(key,{...x,count:quantity});
+  else{
+   const existing=grouped.get(key);existing.count+=quantity;
+   if((Number(x.time)||0)>(Number(existing.time)||0)){existing.time=x.time;existing.bannerName=x.bannerName||existing.bannerName}
+  }
+ });
+ return [...grouped.values()].sort((a,b)=>(Number(b.time)||0)-(Number(a.time)||0));
+}
+function addInventoryItem(items,entry){
+ const name=String(entry.name).trim().toLocaleLowerCase();
+ const existing=items.find(x=>String(x.name).trim().toLocaleLowerCase()===name&&Number(x.stars)===Number(entry.stars));
+ if(existing){existing.count=(Number(existing.count)||1)+1;existing.time=entry.time;}
+ else items.push({...entry,count:1});
+}
+function state(b=banner(),p=profile()){if(!p.states[b.id])p.states[b.id]={pityByRarity:{},inventory:[],history:[]};let s=p.states[b.id];if(!s.pityByRarity||typeof s.pityByRarity!=='object'){s.pityByRarity={};b.tiers.forEach(t=>s.pityByRarity[t.stars]=Number(t.initialPity)||0)}b.tiers.forEach(t=>{if(s.pityByRarity[t.stars]===undefined)s.pityByRarity[t.stars]=Number(t.initialPity)||0});if(!Array.isArray(s.inventory))s.inventory=[];s.inventory=mergeInventory(s.inventory);if(!Array.isArray(s.history))s.history=[];return s}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function totalRate(b){return b.tiers.filter(t=>t.active!==false).reduce((s,t)=>s+(+t.rate||0),0)}
+function render(){
+ $('profileSelect').innerHTML=data.profiles.map(p=>`<option value="${p.id}" ${p.id===data.activeProfile?'selected':''}>${esc(p.name)}</option>`).join('');
+ $('bannerSelect').innerHTML=data.banners.map(b=>`<option value="${b.id}" ${b.id===data.activeBanner?'selected':''}>${esc(b.name)}</option>`).join('');
+ $('bannerCount').textContent=data.banners.length+' banner(s)';
+ renderSummon();renderBanners();renderInventory();renderHistory();renderSettings();save();
+}
+function renderSummon(){
+ let b=banner(),s=state(b);if(!b)return;
+ $('bannerInfo').innerHTML=`<div class="row"><b>${esc(b.name)}</b><span class="pill">Active rates: ${totalRate(b).toFixed(2)}%</span><span class="pill">Independent pity for every rarity</span></div>`;
+ const tiers=b.tiers.filter(t=>t.active!==false).slice().sort((a,c)=>c.stars-a.stars);
+ $('stats').innerHTML=(tiers.map(t=>{let cur=Number(s.pityByRarity[t.stars])||0,hard=Number(t.hardPity)||0,pct=hard?Math.min(100,cur/hard*100):0;return `<div class="stat"><span class="rarity-${t.stars}">${t.stars} ★</span><b>${cur}${hard?` / ${hard}`:''}</b><div class="bar"><span style="width:${pct}%"></span></div><span class="small muted">Soft: ${t.softPity>0?t.softPity:'Off'} • Hard: ${hard||'Off'}</span><input type="number" min="0" step="1" data-set-pity="${t.stars}" value="${cur}" aria-label="Current ${t.stars} star pity" style="margin-top:8px;padding:7px"><button class="small" data-reset-rarity="${t.stars}" style="margin-top:8px;padding:6px 9px">Reset ${t.stars}★</button></div>`}).join(''))+`<div class="stat"><span class="muted small">Items Collected</span><b>${s.inventory.reduce((sum,x)=>sum+(Number(x.count)||1),0)}</b></div>`;
+}
+function renderBanners(){
+ $('bannerEditor').innerHTML=data.banners.map(b=>`<div class="card" data-banner="${b.id}">
+ <div class="section-title"><h3>${esc(b.name)}</h3><div class="actions"><button data-action="savebanner">Save Banner</button><button class="danger" data-action="delbanner">Delete</button></div></div>
+ <div class="field"><label>Banner name</label><input data-k="name" value="${esc(b.name)}"></div>
+ <h3 style="margin-top:15px">Independent pity settings — each rarity has its own counter</h3>
+ ${b.tiers.slice().sort((a,c)=>c.stars-a.stars).map(t=>`<div class="item" data-tier="${t.stars}"><div style="flex:1">
+ <label class="row"><input type="checkbox" data-tk="active" ${t.active===false?'':'checked'} style="width:auto"> <b class="rarity-${t.stars}">${t.stars} ★</b></label>
+ <div class="grid"><div class="field"><label>Drop rate %</label><input type="number" min="0" step="0.01" data-tk="rate" value="${t.rate}" ></div><div class="field"><label>Initial Pity (new profile)</label><input type="number" min="0" step="1" data-tk="initialPity" value="${t.initialPity||0}"></div><div class="field"><label>Soft Pity (0 = off)</label><input type="number" min="0" step="1" data-tk="softPity" value="${t.softPity||0}"></div><div class="field"><label>Hard Pity (0 = off)</label><input type="number" min="0" step="1" data-tk="hardPity" value="${t.hardPity||0}"></div></div>
+ <div class="field"><label>Items (one per line)</label><textarea data-tk="items" rows="2">${esc((t.items||[]).join('\n'))}</textarea></div>
+ </div></div>`).join('')}
+ <div class="grid"><div class="field"><label>Featured item (optional)</label><input data-k="featured" value="${esc(b.featured||'')}"></div><div class="field"><label>Featured chance % (for 5★–7★)</label><input type="number" min="0" max="100" data-k="featuredRate" value="${b.featuredRate??50}"></div></div>
+ <div class="muted small">Total active rate: ${totalRate(b).toFixed(2)}%. Soft pity gradually increases that rarity's weight. Hard pity guarantees that exact rarity. Only that rarity's counter resets when it is obtained.</div>
+ </div>`).join('')||'<div class="empty">No banners yet. Create one to begin.</div>';
+}
+function renderInventory(){
+ let inv=state().inventory||[];
+ $('inventoryContent').innerHTML=inv.length?`<div class="card"><div class="grid">${inv.map(x=>`<div class="item"><div><b class="rarity-${x.stars}">${esc(x.name)}</b><div class="small muted">${x.stars} ★ • ${esc(x.bannerName||'')}</div></div><span class="pill">×${Number(x.count)||1}</span></div>`).join('')}</div></div>`:'<div class="empty">Your inventory is empty. Start summoning!</div>';
+}
+function renderHistory(){
+ let h=state().history||[];
+ $('historyContent').innerHTML=h.length?`<div class="card"><table><thead><tr><th>Item</th><th>Rarity</th><th>Banner</th><th>Date</th></tr></thead><tbody>${h.slice().reverse().map(x=>`<tr><td>${esc(x.name)}</td><td class="rarity-${x.stars}">${x.stars} ★</td><td>${esc(x.bannerName)}</td><td>${new Date(x.time).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No summon history yet.</div>';
+}
+function renderSettings(){$('rarityOverview').innerHTML=data.banners.map(b=>`<div class="item"><b>${esc(b.name)}</b><span>${b.tiers.filter(t=>t.active!==false).map(t=>t.stars+'★').join(' · ')}</span></div>`).join('')||'No banners.'}
+function weightedTier(b,s){
+ let tiers=b.tiers.filter(t=>t.active!==false&&t.rate>0&&t.items?.length);if(!tiers.length)throw Error('Enable at least one rarity and add at least one item.');
+ let weighted=tiers.map(t=>{let misses=(Number(s.pityByRarity[t.stars])||0)+1,weight=Number(t.rate)||0;if(t.softPity>0&&misses>=t.softPity){let boost=Math.min(25,1+(misses-t.softPity+1)*0.25);weight*=boost}return {tier:t,weight}});
+ let total=weighted.reduce((a,x)=>a+x.weight,0),r=Math.random()*total;
+ for(let x of weighted){r-=x.weight;if(r<=0)return x.tier}return weighted[weighted.length-1].tier
+}
+function summon(n){
+ let b=banner(),s=state(b),out=[];
+ try{
+  for(let i=0;i<n;i++){
+   let eligible=b.tiers.filter(t=>t.active!==false&&t.items?.length);
+   if(!eligible.length)throw Error('Enable at least one rarity and add at least one item.');
+   let guaranteed=eligible.filter(t=>t.hardPity>0&&(Number(s.pityByRarity[t.stars])||0)+1>=t.hardPity).sort((a,c)=>c.stars-a.stars);
+   let t=guaranteed.length?guaranteed[0]:weightedTier(b,s);
+   let name=t.items[Math.floor(Math.random()*t.items.length)];
+   if(b.featured&&t.stars>=5&&Math.random()*100<(b.featuredRate??50))name=b.featured;
+   let entry={id:uid(),name,stars:t.stars,bannerId:b.id,bannerName:b.name,time:Date.now(),count:1};
+   out.push(entry);addInventoryItem(s.inventory,entry);s.history.push(entry);
+   // Every active, populated rarity gains one miss; only the rarity obtained resets.
+   eligible.forEach(r=>{let key=String(r.stars);s.pityByRarity[key]=r.stars===t.stars?0:(Number(s.pityByRarity[key])||0)+1});
+  }
+ }catch(e){alert(e.message);return}
+ lastResults=out;renderSummon();renderInventory();renderHistory();save();
+ $('results').innerHTML=out.map(x=>`<div class="result"><b class="rarity-${x.stars}">${x.stars} ★</b><span>${esc(x.name)}</span><span class="small muted">${esc(x.bannerName)}</span></div>`).join('');
+}
+function exportData(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gacha-nexus-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function switchTab(tab){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('hidden',x.id!==tab));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab))}
+document.querySelectorAll('.tab').forEach(x=>x.onclick=()=>switchTab(x.dataset.tab));
+$('profileSelect').onchange=e=>{data.activeProfile=e.target.value;render()};
+$('bannerSelect').onchange=e=>{data.activeBanner=e.target.value;render()};
+$('addProfile').onclick=()=>{let name=prompt('Profile name?','New Profile');if(!name)return;let p={id:uid(),name,states:{}};data.profiles.push(p);data.activeProfile=p.id;data.banners.forEach(b=>state(b,p));render()};
+$('renameProfile').onclick=()=>{let n=prompt('New profile name',profile().name);if(n){profile().name=n;render()}};
+$('deleteProfile').onclick=()=>{if(data.profiles.length<2)return alert('At least one profile must remain.');if(confirm('Delete this profile and its data?')){data.profiles=data.profiles.filter(p=>p.id!==data.activeProfile);data.activeProfile=data.profiles[0].id;render()}};
+$('pull1').onclick=()=>summon(1);$('pull10').onclick=()=>summon(10);
+$('resetPity').textContent='Reset All Pity';
+$('resetPity').onclick=()=>{if(confirm('Reset all seven rarity pity counters for this profile and banner?')){let st=state();banner().tiers.forEach(t=>st.pityByRarity[t.stars]=0);renderSummon();save()}};
+$('stats').addEventListener('click',e=>{let btn=e.target.closest('[data-reset-rarity]');if(!btn)return;let stars=Number(btn.dataset.resetRarity);if(confirm(`Reset only ${stars}★ pity?`)){state().pityByRarity[stars]=0;renderSummon();save()}});
+$('stats').addEventListener('change',e=>{let input=e.target.closest('[data-set-pity]');if(!input)return;let stars=Number(input.dataset.setPity);state().pityByRarity[stars]=Math.max(0,Math.floor(Number(input.value)||0));renderSummon();save()});
+$('newBanner').onclick=()=>{let b=makeBanner('New Banner');data.banners.push(b);data.activeBanner=b.id;render()};
+function applyEditorValue(el,b){
+ const key=el.dataset.k;
+ if(key){
+  if(key==='featuredRate')b.featuredRate=Math.max(0,Math.min(100,Number(el.value)||0));
+  else b[key]=el.value;
+  return;
+ }
+ const row=el.closest('[data-tier]');
+ if(!row)return;
+ const t=b.tiers.find(x=>x.stars===Number(row.dataset.tier));if(!t)return;
+ const k=el.dataset.tk;
+ if(k==='active')t.active=!!el.checked;
+ else if(['rate','initialPity','softPity','hardPity'].includes(k))t[k]=Math.max(0,Math.floor(Number(el.value)||0));
+ else if(k==='items')t.items=el.value.split('\n').map(v=>v.trim()).filter(Boolean);
+}
+function refreshBannerSelect(){
+ const selected=data.activeBanner;
+ $('bannerSelect').innerHTML=data.banners.map(b=>`<option value="${b.id}" ${b.id===selected?'selected':''}>${esc(b.name)}</option>`).join('');
+}
+// Every editor change is committed immediately. This keeps the summon portal's
+// displayed hard-pity limit and the actual guarantee threshold in sync.
+function handleBannerEditorChange(e){
+ const el=e.target;
+ if(!(el.matches('[data-k]')||el.matches('[data-tk]')))return;
+ const card=el.closest('[data-banner]');if(!card)return;
+ const b=data.banners.find(x=>x.id===card.dataset.banner);if(!b)return;
+ applyEditorValue(el,b);
+ if(el.dataset.k==='name')refreshBannerSelect();
+ renderSummon();renderSettings();
+ const summary=card.querySelector('.muted.small');
+ if(summary)summary.textContent=`Total active rate: ${totalRate(b).toFixed(2)}%. Soft pity gradually increases that rarity's weight. Hard pity guarantees that exact rarity. Only that rarity's counter resets when it is obtained.`;
+ save();
+}
+$('bannerEditor').addEventListener('input',handleBannerEditorChange);
+$('bannerEditor').addEventListener('change',handleBannerEditorChange);
+$('bannerEditor').addEventListener('click',e=>{
+ let btn=e.target.closest('button[data-action]');if(!btn)return;let card=btn.closest('[data-banner]'),b=data.banners.find(x=>x.id===card.dataset.banner);if(!b)return;
+ if(btn.dataset.action==='delbanner'){if(data.banners.length<2)return alert('Keep at least one banner.');if(confirm('Delete this banner from all profiles?')){data.banners=data.banners.filter(x=>x.id!==b.id);data.profiles.forEach(p=>delete p.states[b.id]);if(data.activeBanner===b.id)data.activeBanner=data.banners[0].id;render()}return}
+ card.querySelectorAll('[data-k], [data-tk]').forEach(el=>applyEditorValue(el,b));
+ render();
+});
+$('clearInventory').onclick=()=>{if(confirm('Clear inventory for this profile and banner only?')){state().inventory=[];renderInventory();save()}};
+$('clearHistory').onclick=()=>{if(confirm('Clear history for this profile and banner only?')){state().history=[];renderHistory();save()}};
+$('exportBtn').onclick=exportData;$('exportBtn2').onclick=exportData;
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!x.profiles||!x.banners)throw Error('Invalid backup file');data=x;render();alert('Backup imported successfully.')}catch(err){alert('Import failed: '+err.message)}e.target.value=''};
+$('wipeAll').onclick=()=>{if(confirm('Permanently delete all local data? Export a backup first if needed.')){localStorage.removeItem(KEY);data=fresh();render();switchTab('summon')}};
+render();
+</script></body></html>
